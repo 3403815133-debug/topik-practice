@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOPIK练习系统·即时批改版</title>
+  <style>
+    :root{--bg:#f5f7fb;--panel:#fff;--line:#d9e0ea;--text:#1f2937;--muted:#6b7280;--primary:#2563eb;--primary-soft:#eaf2ff;--danger:#dc2626;--success:#059669;--warning:#d97706;--shadow:0 10px 30px rgba(15,23,42,.08);--radius:18px}
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+    .app{max-width:1280px;margin:0 auto;padding:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .header{background:linear-gradient(135deg,#1d4ed8,#2563eb 45%,#3b82f6);color:#fff;border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
+    .header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.title{margin:0;font-size:30px;font-weight:800}.subtitle{margin:8px 0 0;color:rgba(255,255,255,.88);font-size:14px;line-height:1.6}
+    .exam-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;min-width:210px}.exam-badge .label{font-size:12px;margin-bottom:6px}.exam-badge .value{font-size:22px;font-weight:800}
+    .toolbar,.nav-tabs,.template-toggle,.phrase-grid,.question-switch{display:flex;gap:10px;flex-wrap:wrap}.toolbar{margin-top:16px}
+    button,select{font:inherit}.btn,.select,.mode-tab,.toggle-btn,.question-tab{border:1px solid transparent;border-radius:12px;padding:10px 14px;cursor:pointer;transition:.2s ease}.btn-primary{background:#fff;color:var(--primary);font-weight:700}.btn-soft{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.18)}
+    .nav-card{margin-bottom:20px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.nav-title{font-weight:800}.mode-tab,.toggle-btn,.question-tab{background:#eef3fb;border-color:#dbe5f1;color:#334155;font-weight:700}.mode-tab.active,.toggle-btn.active,.question-tab.active{background:var(--primary-soft);border-color:#bfd5ff;color:var(--primary)}
+    .main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.9fr);gap:20px;align-items:start}.left-panel,.side-card,.bottom-panel{padding:20px}.side-panel{display:grid;gap:16px}
+    .question-meta,.score-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.pill,.score-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#f3f6fb;color:#475569;font-size:13px;font-weight:700;border:1px solid var(--line)}
+    .question-box,.item,.expression-card,.stat-box,.chart-area,.review-item{border:1px solid var(--line);background:#fbfdff;border-radius:16px}.question-box{padding:18px;line-height:1.8;margin-bottom:16px}.question-box h2{margin:0 0 8px;font-size:22px}.question-box p{margin:8px 0;white-space:pre-line}
+    .chart-area{padding:16px;margin-bottom:16px;background:#fff}.chart-title{font-weight:800;margin-bottom:14px}.bar-chart{display:grid;gap:12px}.bar-row{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:10px}.bar-track{width:100%;height:14px;background:#e8eef8;border-radius:999px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);border-radius:999px}
+    .writing-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.stat-box{padding:14px}.stat-box .small{font-size:12px;color:var(--muted);margin-bottom:6px}.stat-box .big{font-size:24px;font-weight:800}.timer.warning{color:var(--warning)}.timer.danger{color:var(--danger)}
+    .textarea-wrap{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}textarea{width:100%;min-height:360px;border:none;resize:vertical;padding:18px;font:inherit;font-size:16px;line-height:1.8;outline:none}.textarea-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#fafcff;border-top:1px solid var(--line);flex-wrap:wrap}.footer-note,.muted{color:var(--muted);font-size:13px}
+    .template-list,.review-checklist{display:grid;gap:10px}.item{padding:12px}.item .korean{font-weight:700;margin-bottom:6px}.item .cn{color:var(--muted);font-size:13px;line-height:1.6}.phrase-chip{padding:8px 10px;border-radius:999px;background:#eef4ff;color:#1d4ed8;font-size:13px;font-weight:700;border:1px solid #d4e2ff;cursor:pointer}.red-chip{background:#fff1f2;color:#dc2626;border-color:#fecdd3}
+    .expression-section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.expression-card{padding:16px}.expression-card h4{margin:0 0 10px;font-size:16px}.expression-card ul{margin:0;padding-left:18px;line-height:1.8;color:#374151}
+    .mcq-options{display:grid;gap:10px;margin:18px 0}.mcq-option{width:100%;text-align:left;border:1px solid var(--line);background:#fbfdff;color:var(--text);border-radius:14px;padding:14px;cursor:pointer;font:inherit}.mcq-option.correct{border-color:#b7ead6;background:#ecfdf5;color:var(--success);font-weight:700}.mcq-option.wrong{border-color:#fecaca;background:#fef2f2;color:var(--danger);font-weight:700}
+    .review-item{padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.review-status.ok{color:var(--success);font-weight:800}.review-status.warn{color:var(--danger);font-weight:800}
+    .error-token{color:#dc2626;font-weight:800;background:#fff1f2;padding:0 4px;border-radius:6px}.template-hit{color:#dc2626;font-weight:800}.hidden{display:none}
+    @media (max-width:1024px){.main{grid-template-columns:1fr}.expression-section{grid-template-columns:1fr}}@media (max-width:768px){.app{padding:14px}.title{font-size:24px}.left-panel,.side-card,.bottom-panel{padding:16px}.writing-tools{grid-template-columns:repeat(2,minmax(0,1fr))}textarea{min-height:300px;font-size:15px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <h1 class="title">TOPIK 练习系统·即时批改版</h1>
+        <p class="subtitle">已整合 51/52 选择题、53 图表写作、54 议论文写作，并新增生词/拼写/语法即时判定、自动加入错题本、模板句型红色标示。</p>
+      </div>
+      <div class="exam-badge"><div class="label">当前练习模块</div><div class="value" id="currentQuestionLabel">TOPIK 53题</div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="startTimerBtn">开始计时</button>
+      <button class="btn btn-soft" id="pauseTimerBtn">暂停计时</button>
+      <button class="btn btn-soft" id="resetTimerBtn">重置时间</button>
+      <button class="btn btn-soft" id="clearBtn">清空作文</button>
+      <button class="btn btn-soft" id="saveBtn">本地保存</button>
+    </div>
+  </header>
+
+  <nav class="card nav-card">
+    <div class="nav-title">TOPIK 练习导航</div>
+    <div class="nav-tabs">
+      <button class="mode-tab" data-mode="51">51题 选择题</button>
+      <button class="mode-tab" data-mode="52">52题 选择题</button>
+      <button class="mode-tab active" data-mode="53">53题 写作</button>
+      <button class="mode-tab" data-mode="54">54题 写作</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <section class="card left-panel">
+      <section id="mcqSection" class="hidden">
+        <div class="question-meta"><span class="pill" id="mcqType">51题｜选择最佳答案</span><span class="pill" id="mcqProgress">进度：1 / 2</span></div>
+        <div class="question-box">
+          <h2 id="mcqTitle">TOPIK 51题</h2><p id="mcqQuestion"></p><div class="mcq-options" id="mcqOptions"></div>
+          <div class="item hidden" id="mcqExplanationBox"><div class="korean" id="mcqAnswer"></div><div class="cn" id="mcqExplanation"></div></div>
+          <div class="score-box"><div class="score-pill" id="mcqScore">正确：0</div><div class="score-pill" id="mcqAccuracy">正确率：0%</div><button class="btn btn-primary" id="nextMcqBtn" type="button">下一题</button></div>
+        </div>
+      </section>
+
+      <section id="writingSection">
+        <div class="question-switch">
+          <button class="question-tab active" data-question="53">TOPIK 53题<br><span class="muted">图表/资料说明</span></button>
+          <button class="question-tab" data-question="54">TOPIK 54题<br><span class="muted">议论文写作</span></button>
+        </div>
+        <div class="question-meta"><span class="pill" id="questionType">53题｜资料说明型</span><span class="pill" id="recommendedLength">推荐字数：200~300字</span><span class="pill" id="recommendedTime">建议时间：30分钟</span></div>
+        <div class="chart-area" id="chartArea"><div class="chart-title">53题图表示例｜大学生平日休闲时间使用情况</div><div class="bar-chart" id="barChart"></div></div>
+        <div class="question-box" id="questionBox"></div>
+        <div class="writing-tools">
+          <div class="stat-box"><div class="small">当前字数</div><div class="big" id="charCount">0</div></div>
+          <div class="stat-box"><div class="small">空格去除后</div><div class="big" id="charCountNoSpace">0</div></div>
+          <div class="stat-box"><div class="small">段落数量</div><div class="big" id="paragraphCount">0</div></div>
+          <div class="stat-box"><div class="small">剩余时间</div><div class="big timer normal" id="timerDisplay">30:00</div></div>
+        </div>
+        <div class="textarea-wrap">
+          <textarea id="essayInput" placeholder="请在这里输入你的TOPIK作文内容……"></textarea>
+          <div class="textarea-footer"><div class="footer-note" id="feedbackText">开始写作后，这里会显示字数与时间提醒。</div><div><label class="footer-note" for="fontSizeSelect">字体大小：</label><select id="fontSizeSelect" class="select"><option value="15">15px</option><option value="16" selected>16px</option><option value="18">18px</option><option value="20">20px</option></select></div></div>
+        </div>
+        <div class="question-box" id="analysisBox"><h2>即时批改与模板标注</h2><p id="analysisSummary" class="muted">输入作文后，这里会自动标出生词、常见拼写问题、简单语法问题，并把识别到的固定模板用红色标出来。</p><div id="analysisPreview" style="line-height:1.9;"></div></div>
+        <div class="review-checklist" id="reviewChecklist"></div>
+      </section>
+    </section>
+
+    <aside class="side-panel">
+      <section class="card side-card"><h3>常用模板</h3><div class="template-toggle"><button class="toggle-btn active" data-template-mode="bilingual">韩中对照</button><button class="toggle-btn" data-template-mode="ko">仅韩语</button></div><div class="template-list" id="templateList"></div></section>
+      <section class="card side-card"><h3>连接词速查</h3><div class="phrase-grid" id="connectorChips"></div></section>
+      <section class="card side-card"><h3>红色高频句型</h3><div class="phrase-grid" id="quickPhraseChips"></div><p class="muted" style="margin:12px 0 0;line-height:1.6;">点击句型可自动插入到作文框光标位置。</p></section>
+      <section class="card side-card"><h3>错题本 / 生词本</h3><div class="template-toggle"><button class="toggle-btn active" id="refreshErrorBookBtn" type="button">刷新分析</button><button class="toggle-btn" id="clearErrorBookBtn" type="button">清空错题本</button></div><div class="template-list" id="errorBookList"></div></section>
+    </aside>
+  </main>
+
+  <section class="card bottom-panel"><h3>高分表达与写作提示</h3><div class="expression-section" id="expressionSection"></div></section>
+</div>
+
+<script>
+const questionData={"53":{label:"TOPIK 53题",type:"53题｜资料说明型",length:"推荐字数：200~300字",time:30,recommendedTimeText:"建议时间：30分钟",question:`다음을 읽고 200~300자로 글을 쓰십시오.\n\n<자료>\n아래는 대학생의 평일 여가 시간 활용 방법에 대한 조사 결과이다.\n- 스마트폰 사용: 42%\n- 친구 만나기: 25%\n- 운동하기: 18%\n- 독서하기: 10%\n- 기타: 5%\n\n위 자료를 설명하고, 이러한 결과가 나타난 이유를 쓰십시오.`,chart:[{label:'스마트폰',value:42},{label:'친구 만나기',value:25},{label:'운동하기',value:18},{label:'독서하기',value:10},{label:'기타',value:5}],templates:[{ko:"위 자료는 ~에 대한 조사 결과를 보여 준다.",cn:"上面的资料显示了关于~的调查结果。"},{ko:"자료에 따르면 ~가 가장 높은 비율을 차지했다.",cn:"根据资料，~所占比例最高。"},{ko:"반면에 ~는 가장 낮은 비율을 나타냈다.",cn:"相反，~显示出最低比例。"},{ko:"이러한 결과가 나타난 이유는 ~ 때문이라고 볼 수 있다.",cn:"可以认为出现这种结果的原因是~。"}],connectors:["우선","반면에","또한","특히","따라서","즉","예를 들어","결과적으로"],quickPhrases:["자료에 따르면","가장 높은 비율을 차지했다","가장 낮은 비율을 보였다","이러한 현상의 원인은","~ 때문이라고 할 수 있다"],expressions:[{title:"资料说明表达",items:["~에 대한 조사 결과를 나타낸 것이다","전체 응답자 중 ~가 차지하는 비율은","~가 가장 높게 나타났고, ~가 그 뒤를 이었다","상대적으로 ~의 비율은 낮은 편이다"]},{title:"原因分析表达",items:["이러한 결과는 ~와 관련이 있다","그 이유로는 ~를 들 수 있다","최근에는 ~하는 경향이 강해졌기 때문이다","생활 방식의 변화도 한 원인이라고 볼 수 있다"]},{title:"写作提示",items:["先说明整体趋势，再比较高低比例","至少写出一个明确原因，最好写两个","避免只罗列数字，要加分析句","结尾用一句总结现象或原因更稳妥"]}]},"54":{label:"TOPIK 54题",type:"54题｜议论文型",length:"推荐字数：600~700字",time:50,recommendedTimeText:"建议时间：50分钟",question:`다음을 주제로 하여 자신의 생각을 600~700자로 글을 쓰십시오.\n\n주제: 대학생에게 아르바이트 경험은 필요한가?\n\n아르바이트의 장점과 단점을 쓰고, 자신의 생각을 논리적으로 서술하십시오.`,templates:[{ko:"오늘날 ~에 대한 관심이 점점 높아지고 있다.",cn:"如今，人们对~的关注正逐渐提高。"},{ko:"나는 ~가 필요하다고 생각한다.",cn:"我认为~是有必要的。"},{ko:"그 이유는 다음과 같다.",cn:"其原因如下。"},{ko:"물론 ~라는 단점도 있지만, 전반적으로 ~라고 본다.",cn:"当然，虽然也有~这样的缺点，但总体来看我认为~。"}],connectors:["첫째","둘째","반면에","그러나","게다가","따라서","결국","종합해 보면"],quickPhrases:["나는 ~라고 생각한다","그 이유는 다음과 같다","첫째,","반면에","종합해 보면"],expressions:[{title:"议论文开头",items:["현대 사회에서는 ~에 대한 논의가 활발하다","대학생들에게 ~는 중요한 문제 중 하나이다","나는 이 문제에 대해 다음과 같이 생각한다","이 글에서는 ~에 대해 살펴보고자 한다"]},{title:"展开论证",items:["첫째, ~라는 점에서 의미가 있다","둘째, ~에 긍정적인 영향을 미친다","반면에 ~라는 문제점도 존재한다","그러나 이러한 단점에도 불구하고"]},{title:"结尾提升",items:["따라서 대학생에게 ~는 필요하다고 생각한다","중요한 것은 단순한 경험보다 균형 있는 접근이다","개인의 상황에 맞게 조절하는 태도가 필요하다","결국 ~는 잘 활용하면 큰 도움이 될 수 있다"]}]}};
+const mcqData={"51":[{title:"TOPIK 51题",question:"다음 문장에서 가장 알맞은 단어를 고르십시오.\n요즘은 건강을 위해 규칙적으로 운동하는 사람이 점점 (   ).",options:["늘고 있다","줄고 있다","사라지고 있다","멈추고 있다"],answer:0,explanation:"文意是“越来越多”，所以 늘고 있다 最合适。"},{title:"TOPIK 51题",question:"다음 문장에서 가장 알맞은 표현을 고르십시오.\n시험이 끝난 후에 친구들과 영화를 보러 (   ).",options:["가기로 했다","가게 했다","가도 된다","가면 안 된다"],answer:0,explanation:"表示“决定去”，所以 가기로 했다 正确。"}],"52":[{title:"TOPIK 52题",question:"다음을 읽고 중심 생각으로 알맞은 것을 고르십시오.\n최근 많은 대학생들이 아르바이트를 통해 사회 경험을 쌓고 있다. 그러나 지나친 아르바이트는 학업에 부담을 줄 수 있다.",options:["아르바이트는 무조건 필요하다","아르바이트는 학업보다 중요하다","아르바이트는 도움이 되지만 균형이 필요하다","대학생은 아르바이트를 하면 안 된다"],answer:2,explanation:"文章同时提到优点和负担，核心就是“有帮助但需要平衡”。"},{title:"TOPIK 52题",question:"다음을 읽고 내용과 같은 것을 고르십시오.\n스마트폰 사용 시간이 늘어나면서 독서 시간이 줄어드는 경향이 나타나고 있다. 이에 따라 학교에서는 독서 프로그램을 확대하고 있다.",options:["스마트폰 사용 시간은 줄어들고 있다","학교는 독서 프로그램을 줄이고 있다","독서 시간이 늘어나고 있다","학교는 독서 활동을 늘리려 하고 있다"],answer:3,explanation:"最后一句说学校正在扩大读书项目，所以 4 正确。"}]};
+const essayInput=document.getElementById('essayInput'),charCount=document.getElementById('charCount'),charCountNoSpace=document.getElementById('charCountNoSpace'),paragraphCount=document.getElementById('paragraphCount'),timerDisplay=document.getElementById('timerDisplay'),feedbackText=document.getElementById('feedbackText'),templateList=document.getElementById('templateList'),connectorChips=document.getElementById('connectorChips'),quickPhraseChips=document.getElementById('quickPhraseChips'),expressionSection=document.getElementById('expressionSection'),questionBox=document.getElementById('questionBox'),currentQuestionLabel=document.getElementById('currentQuestionLabel'),questionType=document.getElementById('questionType'),recommendedLength=document.getElementById('recommendedLength'),recommendedTime=document.getElementById('recommendedTime'),fontSizeSelect=document.getElementById('fontSizeSelect'),chartArea=document.getElementById('chartArea'),barChart=document.getElementById('barChart'),reviewChecklist=document.getElementById('reviewChecklist'),writingSection=document.getElementById('writingSection'),mcqSection=document.getElementById('mcqSection'),mcqType=document.getElementById('mcqType'),mcqProgress=document.getElementById('mcqProgress'),mcqTitle=document.getElementById('mcqTitle'),mcqQuestion=document.getElementById('mcqQuestion'),mcqOptions=document.getElementById('mcqOptions'),mcqExplanationBox=document.getElementById('mcqExplanationBox'),mcqAnswer=document.getElementById('mcqAnswer'),mcqExplanation=document.getElementById('mcqExplanation'),mcqScore=document.getElementById('mcqScore'),mcqAccuracy=document.getElementById('mcqAccuracy'),analysisBox=document.getElementById('analysisBox'),analysisPreview=document.getElementById('analysisPreview'),analysisSummary=document.getElementById('analysisSummary'),errorBookList=document.getElementById('errorBookList');
+const STORAGE_KEY_PREFIX='topik-writing-practice-',ERROR_BOOK_KEY='topik-writing-error-book';let currentQuestion='53',currentMode='53',templateMode='bilingual',timeLeft=questionData[currentQuestion].time*60,timer=null,isRunning=false,errorBook=JSON.parse(localStorage.getItem(ERROR_BOOK_KEY)||'[]');const mcqState={"51":{index:0,correct:0,answered:0},"52":{index:0,correct:0,answered:0}};
+function escapeHtml(str){return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}function saveErrorBook(){localStorage.setItem(ERROR_BOOK_KEY,JSON.stringify(errorBook))}
+function addToErrorBook(entry){if(!errorBook.some(i=>i.type===entry.type&&i.text===entry.text)){errorBook.unshift(entry);errorBook=errorBook.slice(0,50);saveErrorBook()}}
+function renderErrorBook(){errorBookList.innerHTML=!errorBook.length?'<div class="item"><div class="cn">还没有记录。写作文后会自动把识别到的生词、拼写问题和语法问题加入这里。</div></div>':errorBook.map(item=>`<div class="item"><div class="korean">[${item.type}] ${item.text}</div><div class="cn">${item.note}</div></div>`).join('')}
+function renderTemplates(templates){templateList.innerHTML=templates.map(item=>`<div class="item"><div class="korean">${item.ko}</div>${templateMode==='bilingual'?`<div class="cn">${item.cn}</div>`:''}</div>`).join('')}
+function renderConnectorChips(connectors){connectorChips.innerHTML=connectors.map(t=>`<button class="phrase-chip" type="button">${t}</button>`).join('');[...connectorChips.querySelectorAll('.phrase-chip')].forEach(btn=>btn.addEventListener('click',()=>insertAtCursor(btn.textContent+' ')))}
+function renderQuickPhraseChips(phrases){quickPhraseChips.innerHTML=phrases.map(t=>`<button class="phrase-chip red-chip" type="button">${t}</button>`).join('');[...quickPhraseChips.querySelectorAll('.phrase-chip')].forEach(btn=>btn.addEventListener('click',()=>insertAtCursor(btn.textContent+' ')))}
+function renderExpressions(expressions){expressionSection.innerHTML=expressions.map(section=>`<div class="expression-card"><h4>${section.title}</h4><ul>${section.items.map(item=>`<li>${item}</li>`).join('')}</ul></div>`).join('')}
+function renderChart(rows){barChart.innerHTML=rows.map(row=>`<div class="bar-row"><div>${row.label}</div><div class="bar-track"><div class="bar-fill" style="width:${row.value}%"></div></div><div>${row.value}%</div></div>`).join('')}
+function renderQuestion(){const data=questionData[currentQuestion];currentQuestionLabel.textContent=data.label;questionType.textContent=data.type;recommendedLength.textContent=data.length;recommendedTime.textContent=data.recommendedTimeText;questionBox.innerHTML=`<h2>${data.label}</h2><p>${data.question}</p>`;renderTemplates(data.templates);renderConnectorChips(data.connectors);renderQuickPhraseChips(data.quickPhrases);renderExpressions(data.expressions);renderChart(data.chart||[]);chartArea.classList.toggle('hidden',currentQuestion!=='53');resetTimerToQuestion();loadEssay();updateCounts();updateReviewChecklist();analyzeEssay();renderErrorBook()}
+function insertAtCursor(text){if(currentMode==='51'||currentMode==='52')return;const s=essayInput.selectionStart,e=essayInput.selectionEnd,v=essayInput.value;essayInput.value=v.slice(0,s)+text+v.slice(e);essayInput.focus();const p=s+text.length;essayInput.setSelectionRange(p,p);updateCounts();saveEssay()}
+function updateCounts(){const value=essayInput.value,chars=value.length,noSpace=value.replace(/\s/g,'').length,paragraphs=value.trim()?value.split(/\n+/).filter(line=>line.trim()).length:0;charCount.textContent=chars;charCountNoSpace.textContent=noSpace;paragraphCount.textContent=paragraphs;feedbackText.textContent=currentQuestion==='53'?(noSpace<180?'当前内容偏少，53题最好写到约200~300字。':noSpace<=320?'字数较合适。记得先概括资料，再比较比例，最后分析原因。':'当前字数偏多，注意控制篇幅。'):(noSpace<550?'54题建议继续补充论点、例子和结论。':noSpace<=760?'字数较稳。注意引入—论证—反面—结论结构。':'当前字数偏多，注意避免重复表达。');updateReviewChecklist();analyzeEssay()}
+function updateReviewChecklist(){if(currentQuestion!=='54'){reviewChecklist.innerHTML='';return}const text=essayInput.value,checks=[{label:'是否有开头引入',ok:text.length>30},{label:'是否有明确论点',ok:/생각|필요|중요|문제/.test(text)},{label:'是否使用连接词',ok:/첫째|둘째|반면에|그러나|따라서|종합해 보면/.test(text)},{label:'是否有结论句',ok:/따라서|결국|종합해 보면|결론적으로/.test(text)}];reviewChecklist.innerHTML=checks.map(c=>`<div class="review-item"><div>${c.label}</div><div class="review-status ${c.ok?'ok':'warn'}">${c.ok?'已具备':'建议补充'}</div></div>`).join('')}
+function analyzeEssay(){if(currentMode==='51'||currentMode==='52'){analysisBox.classList.add('hidden');return}analysisBox.classList.remove('hidden');const text=essayInput.value||'';if(!text.trim()){analysisSummary.textContent='输入作文后，这里会自动标出生词、常见拼写问题、简单语法问题，并把识别到的固定模板用红色标出来。';analysisPreview.innerHTML='';return}
+const typoRules=[{wrong:'하갰다',correct:'하겠다'},{wrong:'됀다',correct:'된다'},{wrong:'안돼',correct:'안 돼'},{wrong:'왜냐하면은',correct:'왜냐하면'},{wrong:'몰르다',correct:'모르다'}];
+const grammarRules=[{pattern:/저는 생각한다/g,note:'更自然的写法是 저는 ~라고 생각한다。',text:'저는 생각한다'},{pattern:/많은 사람은/g,note:'主语和助词搭配不自然，可改成 많은 사람들은。',text:'많은 사람은'},{pattern:/필요하다고 생각합니다 왜냐하면/g,note:'建议在 왜냐하면 前加句号或连接词。',text:'필요하다고 생각합니다 왜냐하면'}];
+const templates=[...questionData[currentQuestion].templates.map(t=>t.ko),...questionData[currentQuestion].quickPhrases].filter(Boolean);const words=text.match(/[A-Za-z가-힣]+/g)||[];const longWords=[...new Set(words.filter(w=>w.length>=8))].slice(0,8);
+longWords.forEach(word=>addToErrorBook({type:'生词',text:word,note:'建议复习这个较长词汇，确认拼写和含义。'}));typoRules.forEach(r=>{if(text.includes(r.wrong))addToErrorBook({type:'拼写',text:r.wrong,note:`建议改成 ${r.correct}`})});grammarRules.forEach(r=>{if(r.pattern.test(text))addToErrorBook({type:'语法',text:r.text,note:r.note})});renderErrorBook();
+let html=escapeHtml(text);templates.sort((a,b)=>b.length-a.length).forEach(tp=>{const esc=tp.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp(esc,'g'),`<span class="template-hit">${tp}</span>`)});typoRules.forEach(r=>{const esc=r.wrong.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp(esc,'g'),`<span class="error-token">${r.wrong}</span>`)});grammarRules.forEach(r=>{const esc=r.text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp(esc,'g'),`<span class="error-token">${r.text}</span>`)});analysisPreview.innerHTML=html.replace(/\n/g,'<br>');
+const typoCount=typoRules.filter(r=>text.includes(r.wrong)).length,grammarCount=grammarRules.filter(r=>r.pattern.test(text)).length,templateCount=templates.filter(tp=>text.includes(tp)).length;analysisSummary.textContent=`已识别：${longWords.length}个可复习生词，${typoCount}处常见拼写问题，${grammarCount}处简单语法提醒，${templateCount}个固定模板/万能句型已用红色标示。`}
+function updateTimerDisplay(){const min=String(Math.floor(timeLeft/60)).padStart(2,'0'),sec=String(timeLeft%60).padStart(2,'0');timerDisplay.textContent=`${min}:${sec}`;timerDisplay.classList.remove('warning','danger');const total=questionData[currentQuestion].time*60;if(timeLeft<=300)timerDisplay.classList.add('danger');else if(timeLeft<=total/3)timerDisplay.classList.add('warning')}
+function startTimer(){if(isRunning||currentMode==='51'||currentMode==='52')return;isRunning=true;timer=setInterval(()=>{if(timeLeft>0){timeLeft-=1;updateTimerDisplay()}else{clearInterval(timer);isRunning=false;alert('时间到，可以检查作文结构、语法和结尾了。')}},1000)}
+function pauseTimer(){clearInterval(timer);isRunning=false}function resetTimerToQuestion(){pauseTimer();timeLeft=questionData[currentQuestion].time*60;updateTimerDisplay()}function saveEssay(){localStorage.setItem(STORAGE_KEY_PREFIX+currentQuestion,essayInput.value)}function loadEssay(){essayInput.value=localStorage.getItem(STORAGE_KEY_PREFIX+currentQuestion)||''}
+function clearEssay(){if(currentMode==='51'||currentMode==='52')return;if(!confirm('确定要清空当前题目的作文内容吗？'))return;essayInput.value='';updateCounts();saveEssay()}
+function renderMcq(mode){const state=mcqState[mode],items=mcqData[mode],item=items[state.index];currentQuestionLabel.textContent=`TOPIK ${mode}题`;mcqType.textContent=`${mode}题｜选择最佳答案`;mcqProgress.textContent=`进度：${state.index+1} / ${items.length}`;mcqTitle.textContent=item.title;mcqQuestion.textContent=item.question;mcqExplanationBox.classList.add('hidden');mcqOptions.innerHTML=item.options.map((opt,idx)=>`<button class="mcq-option" data-index="${idx}" type="button">${idx+1}. ${opt}</button>`).join('');mcqOptions.querySelectorAll('.mcq-option').forEach(btn=>btn.addEventListener('click',()=>handleMcqAnswer(mode,Number(btn.dataset.index))));const accuracy=state.answered?Math.round(state.correct/state.answered*100):0;mcqScore.textContent=`正确：${state.correct}`;mcqAccuracy.textContent=`正确率：${accuracy}%`}
+function handleMcqAnswer(mode,selected){const state=mcqState[mode],item=mcqData[mode][state.index],buttons=mcqOptions.querySelectorAll('.mcq-option');buttons.forEach((btn,idx)=>{btn.disabled=true;if(idx===item.answer)btn.classList.add('correct');if(idx===selected&&idx!==item.answer)btn.classList.add('wrong')});state.answered+=1;if(selected===item.answer)state.correct+=1;mcqAnswer.textContent=`正确答案：${item.answer+1}. ${item.options[item.answer]}`;mcqExplanation.textContent=item.explanation;mcqExplanationBox.classList.remove('hidden');const accuracy=Math.round(state.correct/state.answered*100);mcqScore.textContent=`正确：${state.correct}`;mcqAccuracy.textContent=`正确率：${accuracy}%`}
+function nextMcq(mode){const items=mcqData[mode],state=mcqState[mode];state.index=(state.index+1)%items.length;renderMcq(mode)}
+function switchMode(mode){currentMode=mode;document.querySelectorAll('.mode-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.mode===mode));const writing=mode==='53'||mode==='54';writingSection.classList.toggle('hidden',!writing);mcqSection.classList.toggle('hidden',writing);analysisBox.classList.toggle('hidden',!writing);if(writing){currentQuestion=mode;document.querySelectorAll('.question-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.question===mode));renderQuestion()}else{pauseTimer();renderMcq(mode)}}
+document.querySelectorAll('.question-tab').forEach(tab=>tab.addEventListener('click',()=>switchMode(tab.dataset.question)));document.querySelectorAll('.mode-tab').forEach(tab=>tab.addEventListener('click',()=>switchMode(tab.dataset.mode)));document.querySelectorAll('.toggle-btn[data-template-mode]').forEach(btn=>btn.addEventListener('click',()=>{templateMode=btn.dataset.templateMode;document.querySelectorAll('.toggle-btn[data-template-mode]').forEach(b=>b.classList.toggle('active',b===btn));if(currentMode==='53'||currentMode==='54')renderTemplates(questionData[currentQuestion].templates)}));
+essayInput.addEventListener('input',()=>{updateCounts();saveEssay()});fontSizeSelect.addEventListener('change',()=>{essayInput.style.fontSize=fontSizeSelect.value+'px'});document.getElementById('startTimerBtn').addEventListener('click',startTimer);document.getElementById('pauseTimerBtn').addEventListener('click',pauseTimer);document.getElementById('resetTimerBtn').addEventListener('click',resetTimerToQuestion);document.getElementById('clearBtn').addEventListener('click',clearEssay);document.getElementById('saveBtn').addEventListener('click',()=>{if(currentMode==='53'||currentMode==='54'){saveEssay();alert('已保存到本地浏览器，下次打开仍可继续练习。')}});document.getElementById('nextMcqBtn').addEventListener('click',()=>nextMcq(currentMode));document.getElementById('refreshErrorBookBtn').addEventListener('click',()=>{analyzeEssay();renderErrorBook()});document.getElementById('clearErrorBookBtn').addEventListener('click',()=>{errorBook=[];saveErrorBook();renderErrorBook()});
+essayInput.style.fontSize=fontSizeSelect.value+'px';renderErrorBook();switchMode('53');
+</script>
+</body>
+</html>
